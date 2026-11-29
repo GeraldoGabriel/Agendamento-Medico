@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pacientes - Clínica Médica</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+  </head>
+
+  <body>
+    <div class="admin-layout">
+
+      <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+      <div class="admin-content">
+
+        <header th:replace="~{fragments/header :: header}"></header>
+
+        <main>
+          <section class="page-header">
+            <h1>Gerenciamento de Pacientes</h1>
+            <p>Consulte e gerencie os pacientes da clínica.</p>
+          </section>
+
+          <section class="patients-section">
+
+            <div class="patients-actions">
+              <input type="search" id="buscar-paciente" 
+                placeholder="Pesquisar por nome ou CPF" 
+                aria-label="Pesquisar pacientes" 
+                autocomplete="off"
+              >
+
+              <a th:href="@{/pacientes/novo}"
+                class="btn-primary">
+                Cadastrar paciente
+              </a>
+            </div>
+
+            <div th:if="${sucesso}" class="alert alert-success"
+              th:text="${sucesso}">
+            </div>
+
+            <div th:if="${erro}" class="alert alert-error"
+              th:text="${erro}">
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Nome</th>
+                    <th>CPF</th>
+                    <th>Telefone</th>
+                    <th>E-mail</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr class="patient-row" th:each="paciente : ${pacientes}">
+                    <td th:text="${paciente.idPaciente}"></td>
+                    <td th:text="${paciente.nomePaciente}"></td>
+                    <td th:text="${paciente.cpfPaciente}"></td>
+                    <td th:text="${paciente.telefonePaciente}"></td>
+                    <td th:text="${paciente.emailPaciente}"></td>
+
+                    <td class="actions">
+                      <a th:href="@{/pacientes/editar/{id}(id=${paciente.idPaciente})}"
+                        class="btn-edit">Editar</a>
+
+                      <form th:action="@{/pacientes/excluir/{id}(id=${paciente.idPaciente})}"
+                        method="post"
+                        onsubmit="return confirm('Deseja realmente excluir este paciente?');">
+                        <button type="submit" class="btn-delete">Excluir</button>
+                      </form>
+                    </td>
+
+
+                  <tr th:if="${#lists.isEmpty(pacientes)}">
+                    <td colspan="6" class="empty-state">
+                      Nenhum paciente cadastrado.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+          </section>
+        </main>
+
+      </div>
+    </div>
+    <script th:src="@{/js/pacientes.js}"></script>
+  </body>
+
+</html>
+
+
