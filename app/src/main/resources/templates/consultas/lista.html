@@ -33,7 +33,7 @@
           <div th:if="${erro}" class="alert alert-error"
             th:text="${erro}"></div>
 
-          
+
 <section class="filtros-consultas">
 
   <div class="filtros-grid">
@@ -112,7 +112,7 @@
     <a th:href="@{/consultas/editar/{id}(id=${consulta.idConsulta})}"
       class="btn-edit">Editar</a>
 
-    
+
 <form class="consulta-status-form"
   th:if="${consulta.statusConsulta == &quot;Agendada&quot; or !consulta.dataHoraConsulta.isAfter(agora)}"
   th:action="@{/consultas/status/{id}(id=${consulta.idConsulta})}"

@@ -99,6 +99,13 @@ public class ConsultaController {
                 new IllegalArgumentException("Consulta não encontrada."));
       }
 
+      
+      if (!podeAlterar(registro)) {
+        attr.addFlashAttribute("erro",
+            "Esta consulta não pode ser alterada.");
+        return "redirect:/consultas";
+      }
+
       boolean mudouHorario =
           !Objects.equals(horario, registro.getDataHoraConsulta())
           || registro.getMedico() == null
@@ -147,11 +154,22 @@ public class ConsultaController {
   }
 
   @GetMapping("/editar/{id}")
-  public String editar(@PathVariable Integer id, Model model) {
-    model.addAttribute("consulta",
-        consultaRepo.findById(id).orElseThrow());
+  public String editar(
+      @PathVariable("id") Integer id,
+      Model model,
+      RedirectAttributes attr
+  ) {
+    var consulta = consultaRepo.findById(id).orElse(null);
 
+    if (consulta == null || !podeAlterar(consulta)) {
+      attr.addFlashAttribute("erro",
+          "Esta consulta não pode ser alterada.");
+      return "redirect:/consultas";
+    }
+
+    model.addAttribute("consulta", consulta);
     carregarOpcoes(model);
+
     return "consultas/form";
   }
 
@@ -269,6 +287,13 @@ public class ConsultaController {
     }
 
     return "redirect:/consultas";
+  }
+
+
+
+  private boolean podeAlterar(Consulta consulta) {
+    return "Agendada".equals(consulta.getStatusConsulta())
+        || "Confirmada".equals(consulta.getStatusConsulta());
   }
 
 }

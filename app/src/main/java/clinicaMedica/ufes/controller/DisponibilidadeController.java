@@ -1,11 +1,9 @@
-
 package clinicaMedica.ufes.controller;
 
 import clinicaMedica.ufes.model.DisponibilidadeMedica;
 import clinicaMedica.ufes.repository.DisponibilidadeMedicaRepository;
 import clinicaMedica.ufes.repository.MedicoRepository;
-
-import java.util.Set;
+import clinicaMedica.ufes.service.DisponibilidadeService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
@@ -24,10 +22,8 @@ public class DisponibilidadeController {
   @Autowired
   private MedicoRepository medicoRepo;
 
-  private static final Set<String> DIAS_VALIDOS = Set.of(
-      "Segunda", "Terca", "Quarta",
-      "Quinta", "Sexta", "Sabado", "Domingo"
-      );
+  @Autowired
+  private DisponibilidadeService service;
 
   @GetMapping
   public String listar(Model model) {
@@ -39,7 +35,27 @@ public class DisponibilidadeController {
   public String nova(Model model) {
     model.addAttribute("disponibilidade",
         new DisponibilidadeMedica());
+    model.addAttribute("medicos", medicoRepo.findAll());
 
+    return "disponibilidades/form";
+  }
+
+  @GetMapping("/editar/{id}")
+  public String editar(
+      @PathVariable("id") Integer id,
+      Model model,
+      RedirectAttributes attr
+  ) {
+    var registro = dispRepo.findById(id).orElse(null);
+
+    if (registro == null) {
+      attr.addFlashAttribute("erro",
+          "Disponibilidade não encontrada.");
+
+      return "redirect:/disponibilidades";
+    }
+
+    model.addAttribute("disponibilidade", registro);
     model.addAttribute("medicos", medicoRepo.findAll());
 
     return "disponibilidades/form";
@@ -50,69 +66,50 @@ public class DisponibilidadeController {
       @ModelAttribute DisponibilidadeMedica disponibilidade,
       @RequestParam("idMedico") Integer idMedico,
       RedirectAttributes attr
-      ) {
+  ) {
+    String retorno = disponibilidade.getIdDisponibilidade() == null
+        ? "redirect:/disponibilidades/nova"
+        : "redirect:/disponibilidades/editar/"
+            + disponibilidade.getIdDisponibilidade();
+
     try {
-      var medico = medicoRepo.findById(idMedico)
-        .orElseThrow(() ->
-            new IllegalArgumentException("Médico não encontrado."));
-
-      if (disponibilidade.getIdDisponibilidade() != null) {
-        throw new IllegalArgumentException(
-            "A edição de disponibilidades ainda não está habilitada.");
-      }
-
-      if (disponibilidade.getDiaSemana() == null ||
-          !DIAS_VALIDOS.contains(disponibilidade.getDiaSemana())) {
-
-        throw new IllegalArgumentException(
-            "Selecione um dia da semana válido.");
-          }
-
-      if (disponibilidade.getHoraInicio() == null ||
-          disponibilidade.getHoraFim() == null) {
-
-        throw new IllegalArgumentException(
-            "Informe os horários de atendimento.");
-          }
-
-      if (!disponibilidade.getHoraInicio()
-          .isBefore(disponibilidade.getHoraFim())) {
-
-        throw new IllegalArgumentException(
-            "O horário inicial deve ser anterior ao horário final.");
-          }
-
-
-      if (dispRepo
-          .existsByMedico_IdMedicoAndDiaSemanaAndHoraInicioLessThanAndHoraFimGreaterThan(
-            idMedico,
-            disponibilidade.getDiaSemana(),
-            disponibilidade.getHoraFim(),
-            disponibilidade.getHoraInicio()
-            )) {
-        throw new IllegalArgumentException(
-            "O médico já possui disponibilidade nesse intervalo.");
-            }
-
-      disponibilidade.setMedico(medico);
-
-      dispRepo.save(disponibilidade);
+      service.salvar(disponibilidade, idMedico);
 
       attr.addFlashAttribute("sucesso",
-          "Disponibilidade cadastrada com sucesso!");
+          "Disponibilidade salva com sucesso!");
 
     } catch (IllegalArgumentException ex) {
       attr.addFlashAttribute("erro", ex.getMessage());
-      return "redirect:/disponibilidades/nova";
+      return retorno;
 
     } catch (DataAccessException ex) {
       attr.addFlashAttribute("erro",
           "Não foi possível salvar a disponibilidade.");
-
-      return "redirect:/disponibilidades/nova";
+      return retorno;
     }
 
     return "redirect:/disponibilidades";
-      }
-}
+  }
 
+  @PostMapping("/excluir/{id}")
+  public String excluir(
+      @PathVariable("id") Integer id,
+      RedirectAttributes attr
+  ) {
+    try {
+      service.excluir(id);
+
+      attr.addFlashAttribute("sucesso",
+          "Disponibilidade excluída com sucesso!");
+
+    } catch (IllegalArgumentException ex) {
+      attr.addFlashAttribute("erro", ex.getMessage());
+
+    } catch (DataAccessException ex) {
+      attr.addFlashAttribute("erro",
+          "Não foi possível excluir a disponibilidade.");
+    }
+
+    return "redirect:/disponibilidades";
+  }
+}

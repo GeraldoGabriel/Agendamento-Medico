@@ -33,7 +33,33 @@
             <div th:if="${erro}" class="alert alert-error"
               th:text="${erro}"></div>
 
-            <div class="table-container">
+            
+<section class="filtros-consultas">
+  <div class="filtros-grid">
+
+    <div class="form-group">
+      <label for="buscaCadastro">Pesquisar</label>
+      <input type="text"
+        id="buscaCadastro"
+        placeholder="Nome, CRM ou especialidade">
+    </div>
+
+    
+
+  </div>
+
+  <div class="filtros-footer">
+    <span id="totalCadastros"></span>
+
+    <button type="button"
+      id="limparCadastro"
+      class="btn-secondary">
+      Limpar filtros
+    </button>
+  </div>
+</section>
+
+<div class="table-container">
               <table>
                 <thead>
                   <tr>
@@ -64,6 +90,19 @@
                     <td class="actions">
                       <a th:href="@{/medicos/editar/{id}(id=${medico.idMedico})}"
                         class="btn-edit">Editar</a>
+
+<form
+  th:action="@{/medicos/excluir/{id}(id=${medico.idMedico})}"
+  method="post"
+  style="display: inline-block;"
+  onsubmit="return confirm(&quot;Deseja excluir este médico?&quot;);">
+
+  <button type="submit" class="btn-cancel">
+    Excluir
+  </button>
+
+</form>
+
                     </td>
                   </tr>
 
@@ -79,6 +118,7 @@
         </main>
       </div>
     </div>
-  </body>
+  <script th:src="@{/js/filtros-cadastros.js}"></script>
+</body>
 </html>
 

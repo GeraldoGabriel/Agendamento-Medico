@@ -33,7 +33,48 @@
           <div th:if="${erro}" class="alert alert-error"
             th:text="${erro}"></div>
 
-          <div class="table-container">
+          
+<section class="filtros-consultas">
+  <div class="filtros-grid">
+
+    <div class="form-group">
+      <label for="buscaCadastro">Pesquisar</label>
+      <input type="text"
+        id="buscaCadastro"
+        placeholder="Nome do médico">
+    </div>
+
+    
+<div class="form-group">
+  <label for="filtroDia">Dia da semana</label>
+
+  <select id="filtroDia">
+    <option value="">Todos os dias</option>
+    <option value="Segunda">Segunda-feira</option>
+    <option value="Terca">Terça-feira</option>
+    <option value="Quarta">Quarta-feira</option>
+    <option value="Quinta">Quinta-feira</option>
+    <option value="Sexta">Sexta-feira</option>
+    <option value="Sabado">Sábado</option>
+    <option value="Domingo">Domingo</option>
+  </select>
+</div>
+
+
+  </div>
+
+  <div class="filtros-footer">
+    <span id="totalCadastros"></span>
+
+    <button type="button"
+      id="limparCadastro"
+      class="btn-secondary">
+      Limpar filtros
+    </button>
+  </div>
+</section>
+
+<div class="table-container">
             <table>
               <thead>
                 <tr>
@@ -42,6 +83,7 @@
                   <th>Dia da semana</th>
                   <th>Horário inicial</th>
                   <th>Horário final</th>
+<th>Ações</th>
                 </tr>
               </thead>
 
@@ -54,10 +96,31 @@
                   <td th:text="${#temporals.format(disp.horaInicio, 'HH:mm')}"></td>
 
                   <td th:text="${#temporals.format(disp.horaFim, 'HH:mm')}"></td>
+
+<td class="actions">
+  <div class="consulta-actions">
+
+    <a th:href="@{/disponibilidades/editar/{id}(id=${disp.idDisponibilidade})}"
+      class="btn-edit">Editar</a>
+
+    <form
+      th:action="@{/disponibilidades/excluir/{id}(id=${disp.idDisponibilidade})}"
+      method="post"
+      onsubmit="return confirm(&quot;Deseja excluir esta disponibilidade?&quot;);">
+
+      <button type="submit" class="btn-cancel">
+        Excluir
+      </button>
+
+    </form>
+
+  </div>
+</td>
+
                 </tr>
 
                 <tr th:if="${#lists.isEmpty(disponibilidades)}">
-                  <td colspan="5" class="empty-state">
+                  <td colspan="6" class="empty-state">
                     Nenhuma disponibilidade cadastrada.
                   </td>
                 </tr>
@@ -67,6 +130,7 @@
         </main>
       </div>
     </div>
-  </body>
+  <script th:src="@{/js/filtros-cadastros.js}"></script>
+</body>
 </html>
 

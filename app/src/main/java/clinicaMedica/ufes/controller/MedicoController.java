@@ -5,6 +5,8 @@ import clinicaMedica.ufes.model.Medico;
 import clinicaMedica.ufes.repository.EspecialidadeRepository;
 import clinicaMedica.ufes.repository.MedicoRepository;
 
+import clinicaMedica.ufes.service.MedicoService;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,6 +23,9 @@ public class MedicoController {
 
   @Autowired
   private MedicoRepository medicoRepo;
+
+  @Autowired
+  private MedicoService medicoService;
 
   @Autowired
   private EspecialidadeRepository especialidadeRepo;
@@ -95,10 +100,13 @@ public class MedicoController {
       RedirectAttributes attr
   ) {
     try {
-      medicoRepo.deleteById(id);
+      medicoService.excluir(id);
 
       attr.addFlashAttribute("sucesso",
           "Médico excluído com sucesso!");
+
+    } catch (IllegalArgumentException ex) {
+      attr.addFlashAttribute("erro", ex.getMessage());
 
     } catch (DataAccessException ex) {
       attr.addFlashAttribute("erro",
