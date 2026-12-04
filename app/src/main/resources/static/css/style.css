@@ -499,3 +499,82 @@ tbody tr:hover {
   background-color: #fee2e2;
 }
 
+
+
+/* Gerenciamento de status */
+
+.consulta-actions {
+  flex-wrap: wrap;
+}
+
+.consulta-status-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.consulta-status-form select {
+  padding: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #334155;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.btn-status {
+  padding: 8px 12px;
+  border: 1px solid #bbf7d0;
+  border-radius: 6px;
+  background-color: #f0fdf4;
+  color: #15803d;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-status:hover {
+  background-color: #dcfce7;
+}
+
+
+/* Filtros de consultas */
+
+.filtros-consultas {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.filtros-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 16px;
+}
+
+.filtros-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+#totalConsultas {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.consulta-filtrada {
+  display: none !important;
+}
+
+@media (max-width: 900px) {
+  .filtros-grid {
+    grid-template-columns: 1fr;
+  }
+}

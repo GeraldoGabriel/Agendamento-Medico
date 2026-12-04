@@ -40,6 +40,7 @@ public class ConsultaController {
   @GetMapping
   public String listar(Model model) {
     model.addAttribute("consultas", consultaRepo.findAll());
+    model.addAttribute("agora", LocalDateTime.now());
     return "consultas/lista";
   }
 
@@ -213,6 +214,58 @@ public class ConsultaController {
           "Não foi possível cancelar a consulta.");
 
       ex.printStackTrace();
+    }
+
+    return "redirect:/consultas";
+  }
+
+
+  @PostMapping("/status/{id}")
+  public String alterarStatus(
+      @PathVariable("id") Integer id,
+      @RequestParam("status") String status,
+      RedirectAttributes attr
+  ) {
+    var consulta = consultaRepo.findById(id).orElse(null);
+
+    if (consulta == null) {
+      attr.addFlashAttribute("erro", "Consulta não encontrada.");
+      return "redirect:/consultas";
+    }
+
+    String atual = consulta.getStatusConsulta();
+
+    if (!"Agendada".equals(atual) &&
+        !"Confirmada".equals(atual)) {
+      attr.addFlashAttribute("erro",
+          "Esta consulta já foi encerrada.");
+      return "redirect:/consultas";
+    }
+
+    boolean permitido = switch (status) {
+      case "Confirmada" -> "Agendada".equals(atual);
+      case "Realizada", "Faltou" ->
+          !consulta.getDataHoraConsulta()
+              .isAfter(LocalDateTime.now());
+      default -> false;
+    };
+
+    if (!permitido) {
+      attr.addFlashAttribute("erro",
+          "Alteração de status não permitida.");
+      return "redirect:/consultas";
+    }
+
+    try {
+      consulta.setStatusConsulta(status);
+      consultaRepo.save(consulta);
+
+      attr.addFlashAttribute("sucesso",
+          "Status atualizado com sucesso!");
+
+    } catch (DataAccessException ex) {
+      attr.addFlashAttribute("erro",
+          "Não foi possível atualizar o status.");
     }
 
     return "redirect:/consultas";

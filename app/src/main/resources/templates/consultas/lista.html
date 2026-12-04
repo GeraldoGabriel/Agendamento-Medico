@@ -33,7 +33,49 @@
           <div th:if="${erro}" class="alert alert-error"
             th:text="${erro}"></div>
 
-          <div class="table-container">
+          
+<section class="filtros-consultas">
+
+  <div class="filtros-grid">
+
+    <div class="form-group">
+      <label for="buscaConsulta">Pesquisar</label>
+      <input type="text" id="buscaConsulta"
+        placeholder="Nome do paciente ou médico">
+    </div>
+
+    <div class="form-group">
+      <label for="filtroData">Data</label>
+      <input type="text" id="filtroData"
+        placeholder="dd/mm/aaaa" maxlength="10">
+    </div>
+
+    <div class="form-group">
+      <label for="filtroStatus">Status</label>
+      <select id="filtroStatus">
+        <option value="">Todos os status</option>
+        <option value="Agendada">Agendada</option>
+        <option value="Confirmada">Confirmada</option>
+        <option value="Realizada">Realizada</option>
+        <option value="Cancelada">Cancelada</option>
+        <option value="Faltou">Faltou</option>
+      </select>
+    </div>
+
+  </div>
+
+  <div class="filtros-footer">
+    <span id="totalConsultas"></span>
+
+    <button type="button" id="limparFiltros"
+      class="btn-secondary">
+      Limpar filtros
+    </button>
+  </div>
+
+</section>
+
+<div class="table-container">
             <table>
               <thead>
                 <tr>
@@ -70,7 +112,41 @@
     <a th:href="@{/consultas/editar/{id}(id=${consulta.idConsulta})}"
       class="btn-edit">Editar</a>
 
-    <form th:action="@{/consultas/cancelar/{id}(id=${consulta.idConsulta})}"
+    
+<form class="consulta-status-form"
+  th:if="${consulta.statusConsulta == &quot;Agendada&quot; or !consulta.dataHoraConsulta.isAfter(agora)}"
+  th:action="@{/consultas/status/{id}(id=${consulta.idConsulta})}"
+  method="post">
+
+  <select name="status"
+    aria-label="Alterar status"
+    required>
+
+    <option value="">Alterar status</option>
+
+    <option value="Confirmada"
+      th:if="${consulta.statusConsulta == &quot;Agendada&quot;}">
+      Confirmada
+    </option>
+
+    <option value="Realizada"
+      th:if="${!consulta.dataHoraConsulta.isAfter(agora)}">
+      Realizada
+    </option>
+
+    <option value="Faltou"
+      th:if="${!consulta.dataHoraConsulta.isAfter(agora)}">
+      Faltou
+    </option>
+
+  </select>
+
+  <button type="submit" class="btn-status">
+    Salvar
+  </button>
+</form>
+
+<form th:action="@{/consultas/cancelar/{id}(id=${consulta.idConsulta})}"
       method="post"
       onsubmit="return confirm(&quot;Deseja cancelar esta consulta?&quot;);">
 
@@ -98,7 +174,8 @@
         </main>
       </div>
     </div>
-  </body>
+  <script th:src="@{/js/filtros-consultas.js}"></script>
+</body>
 </html>
 
 
