@@ -1,21 +1,28 @@
 
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<body>
+  <body>
     <aside th:fragment="sidebar" class="sidebar">
-        <div class="sidebar-brand">
-            <h2>Clínica Médica</h2>
-            <p>Administração</p>
-        </div>
+      <div class="sidebar-brand">
+        <h2>Clínica Médica</h2>
+        <p>Administração</p>
+      </div>
 
-        <nav aria-label="Navegação principal">
-            <a th:href="@{/pacientes}"
-               class="nav-link active"
-               aria-current="page">
-                Pacientes
-            </a>
-        </nav>
+      <nav aria-label="Navegação principal">
+
+        <a th:href="@{/pacientes}" class="nav-link">
+          Pacientes
+        </a>
+
+        <a th:href="@{/medicos}" class="nav-link">
+          Médicos
+        </a>
+
+        <a th:href="@{/consultas}" class="nav-link">
+          Consultas
+        </a>
+      </nav>
     </aside>
-</body>
+  </body>
 </html>
 

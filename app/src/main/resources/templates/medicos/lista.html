@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Médicos - Clínica Médica</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+  </head>
+  <body>
+    <div class="admin-layout">
+      <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+      <div class="admin-content">
+        <header th:replace="~{fragments/header :: header}"></header>
+
+        <main>
+          <section class="page-header">
+            <h1>Gerenciamento de Médicos</h1>
+            <p>Consulte e gerencie os profissionais da clínica.</p>
+          </section>
+
+          <section>
+            <div class="patients-actions">
+              <a th:href="@{/medicos/novo}" class="btn-primary">
+                Cadastrar médico
+              </a>
+            </div>
+
+            <div th:if="${sucesso}" class="alert alert-success"
+              th:text="${sucesso}"></div>
+
+            <div th:if="${erro}" class="alert alert-error"
+              th:text="${erro}"></div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Nome</th>
+                    <th>CRM</th>
+                    <th>Telefone</th>
+                    <th>E-mail</th>
+                    <th>Especialidades</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr th:each="medico : ${medicos}">
+                    <td th:text="${medico.idMedico}"></td>
+                    <td th:text="${medico.nomeMedico}"></td>
+                    <td th:text="${medico.crmMedico}"></td>
+                    <td th:text="${medico.telefoneMedico}"></td>
+                    <td th:text="${medico.emailMedico}"></td>
+
+                    <td>
+                      <div th:each="especialidade : ${medico.especialidades}"
+                        th:text="${especialidade.nomeEspecialidade}">
+                      </div>
+                    </td>
+
+                    <td class="actions">
+                      <a th:href="@{/medicos/editar/{id}(id=${medico.idMedico})}"
+                        class="btn-edit">Editar</a>
+                    </td>
+                  </tr>
+
+                  <tr th:if="${#lists.isEmpty(medicos)}">
+                    <td colspan="7" class="empty-state">
+                      Nenhum médico cadastrado.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
+

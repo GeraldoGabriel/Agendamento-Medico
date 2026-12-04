@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Médico</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+  </head>
+  <body>
+    <div class="admin-layout">
+      <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+      <div class="admin-content">
+        <header th:replace="~{fragments/header :: header}"></header>
+
+        <main>
+          <section class="page-header">
+            <h1 th:text="${medico.idMedico == null ?
+              'Cadastrar médico' : 'Editar médico'}"></h1>
+            <p>Preencha os dados do profissional.</p>
+          </section>
+
+          <div th:if="${erro}" class="alert alert-error"
+            th:text="${erro}"></div>
+
+          <form class="patient-form"
+            th:action="@{/medicos/salvar}"
+            th:object="${medico}"
+            method="post">
+
+            <input type="hidden" th:field="*{idMedico}">
+
+            <div class="form-grid">
+
+              <div class="form-group full-width">
+                <label for="nomeMedico">Nome completo</label>
+                <input type="text" th:field="*{nomeMedico}"
+                  maxlength="100" required>
+              </div>
+
+              <div class="form-group">
+                <label for="crmMedico">CRM</label>
+                <input type="text" th:field="*{crmMedico}"
+                  maxlength="20" required>
+              </div>
+
+              <div class="form-group">
+                <label for="telefone">Telefone</label>
+                <input type="tel" id="telefone"
+                  th:field="*{telefoneMedico}"
+                  maxlength="15"
+                  placeholder="(00) 00000-0000">
+              </div>
+
+              <div class="form-group full-width">
+                <label for="emailMedico">E-mail</label>
+                <input type="email" th:field="*{emailMedico}"
+                  maxlength="100">
+              </div>
+
+              <div class="form-group full-width">
+                <label>Especialidades</label>
+
+                <div class="specialties-grid">
+                  <label class="specialty-option"
+                    th:each="esp : ${todasEspecialidades}">
+
+                    <input type="checkbox"
+                      name="especialidadeIds"
+                      th:value="${esp.idEspecialidade}"
+                      th:checked="${#lists.contains(medico.especialidades.![idEspecialidade], esp.idEspecialidade)}">
+
+                    <span th:text="${esp.nomeEspecialidade}"></span>
+                  </label>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="form-actions">
+              <a th:href="@{/medicos}" class="btn-secondary">
+                Cancelar
+              </a>
+
+              <button type="submit" class="btn-primary">
+                Salvar médico
+              </button>
+            </div>
+          </form>
+        </main>
+      </div>
+    </div>
+
+    <script th:src="@{/js/pacientes.js}"></script>
+  </body>
+</html>
+

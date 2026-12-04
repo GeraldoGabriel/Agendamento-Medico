@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultas - Clínica Médica</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+  </head>
+
+  <body>
+    <div class="admin-layout">
+      <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+      <div class="admin-content">
+        <header th:replace="~{fragments/header :: header}"></header>
+
+        <main>
+          <section class="page-header">
+            <h1>Gerenciamento de Consultas</h1>
+            <p>Consulte e gerencie os agendamentos da clínica.</p>
+          </section>
+
+          <div class="table-toolbar">
+            <a th:href="@{/consultas/nova}" class="btn-primary">
+              Agendar consulta
+            </a>
+          </div>
+
+          <div th:if="${sucesso}" class="alert alert-success"
+            th:text="${sucesso}"></div>
+
+          <div th:if="${erro}" class="alert alert-error"
+            th:text="${erro}"></div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Paciente</th>
+                  <th>Médico</th>
+                  <th>Data e horário</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr th:each="consulta : ${consultas}">
+                  <td th:text="${consulta.idConsulta}"></td>
+                  <td th:text="${consulta.paciente.nomePaciente}"></td>
+                  <td th:text="${consulta.medico.nomeMedico}"></td>
+
+                  <td th:text="${#temporals.format(
+                    consulta.dataHoraConsulta, 'dd/MM/yyyy HH:mm')}">
+                  </td>
+
+                  <td th:text="${consulta.statusConsulta}"></td>
+
+                  <td class="actions">
+                    <a th:href="@{/consultas/editar/{id}(id=${consulta.idConsulta})}"
+                      class="btn-edit">Editar</a>
+                  </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(consultas)}">
+                  <td colspan="6" class="empty-state">
+                    Nenhuma consulta agendada.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
+
