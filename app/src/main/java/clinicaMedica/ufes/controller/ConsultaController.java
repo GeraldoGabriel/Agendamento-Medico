@@ -177,5 +177,45 @@ public class ConsultaController {
     model.addAttribute("pacientes", pacienteRepo.findAll());
     model.addAttribute("medicos", medicoRepo.findAll());
   }
-}
 
+  @PostMapping("/cancelar/{id}")
+  public String cancelar(
+      @PathVariable("id") Integer id,
+      RedirectAttributes attr
+  ) {
+    var consulta = consultaRepo.findById(id).orElse(null);
+
+    if (consulta == null) {
+      attr.addFlashAttribute("erro",
+          "Consulta não encontrada.");
+
+      return "redirect:/consultas";
+    }
+
+    if (!"Agendada".equals(consulta.getStatusConsulta()) &&
+        !"Confirmada".equals(consulta.getStatusConsulta())) {
+
+      attr.addFlashAttribute("erro",
+          "Esta consulta não pode ser cancelada.");
+
+      return "redirect:/consultas";
+    }
+
+    try {
+      consulta.setStatusConsulta("Cancelada");
+      consultaRepo.save(consulta);
+
+      attr.addFlashAttribute("sucesso",
+          "Consulta cancelada. Horário liberado!");
+
+    } catch (DataAccessException ex) {
+      attr.addFlashAttribute("erro",
+          "Não foi possível cancelar a consulta.");
+
+      ex.printStackTrace();
+    }
+
+    return "redirect:/consultas";
+  }
+
+}

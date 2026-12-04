@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro de Disponibilidade</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+  <div class="admin-layout">
+
+    <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+    <div class="admin-content">
+
+      <header th:replace="~{fragments/header :: header}"></header>
+
+      <main>
+
+        <section class="page-header">
+          <h1 th:text="${disponibilidade.idDisponibilidade == null ?
+            'Cadastrar disponibilidade' : 'Editar disponibilidade'}">
+          </h1>
+
+          <p>Defina os horários de atendimento do profissional.</p>
+        </section>
+
+        <div th:if="${erro}"
+          class="alert alert-error"
+          th:text="${erro}">
+        </div>
+
+        <form class="entity-form"
+          th:action="@{/disponibilidades/salvar}"
+          th:object="${disponibilidade}"
+          method="post">
+
+          <input type="hidden" th:field="*{idDisponibilidade}">
+
+          <div class="form-grid">
+
+            <!-- Médico -->
+            <div class="form-group">
+              <label for="idMedico">Médico</label>
+
+              <select id="idMedico" name="idMedico" required>
+
+                <option value="">Selecione um médico</option>
+
+                <option th:each="m : ${medicos}"
+                  th:value="${m.idMedico}"
+                  th:text="${m.nomeMedico}"
+                  th:selected="${disponibilidade.medico != null and
+                    disponibilidade.medico.idMedico == m.idMedico}">
+                </option>
+
+              </select>
+            </div>
+
+            <!-- Dia da semana -->
+            <div class="form-group">
+              <label for="diaSemana">Dia da semana</label>
+
+              <select th:field="*{diaSemana}" required>
+
+                <option value="">Selecione um dia</option>
+                <option value="Segunda">Segunda-feira</option>
+                <option value="Terca">Terça-feira</option>
+                <option value="Quarta">Quarta-feira</option>
+                <option value="Quinta">Quinta-feira</option>
+                <option value="Sexta">Sexta-feira</option>
+                <option value="Sabado">Sábado</option>
+                <option value="Domingo">Domingo</option>
+
+              </select>
+            </div>
+
+            <!-- Horário inicial -->
+            <div class="form-group">
+              <label for="horaInicio">Horário inicial</label>
+
+              <select th:field="*{horaInicio}" required>
+
+                <option value="">Selecione um horário</option>
+
+                <th:block
+                  th:each="hora : ${#numbers.sequence(0, 23)}"
+                  th:with="hh=${#numbers.formatInteger(hora, 2)}">
+
+                  <option
+                    th:value="${hh + ':00'}"
+                    th:text="${hh + ':00'}">
+                  </option>
+
+                  <option
+                    th:value="${hh + ':30'}"
+                    th:text="${hh + ':30'}">
+                  </option>
+
+                </th:block>
+
+              </select>
+            </div>
+
+            <!-- Horário final -->
+            <div class="form-group">
+              <label for="horaFim">Horário final</label>
+
+              <select th:field="*{horaFim}" required>
+
+                <option value="">Selecione um horário</option>
+
+                <th:block
+                  th:each="hora : ${#numbers.sequence(0, 23)}"
+                  th:with="hh=${#numbers.formatInteger(hora, 2)}">
+
+                  <option
+                    th:value="${hh + ':00'}"
+                    th:text="${hh + ':00'}">
+                  </option>
+
+                  <option
+                    th:value="${hh + ':30'}"
+                    th:text="${hh + ':30'}">
+                  </option>
+
+                </th:block>
+
+              </select>
+            </div>
+
+          </div>
+
+          <!-- Botões -->
+          <div class="form-actions">
+
+            <a th:href="@{/disponibilidades}"
+              class="btn-secondary">
+              Cancelar
+            </a>
+
+            <button type="submit" class="btn-primary">
+              Salvar disponibilidade
+            </button>
+
+          </div>
+
+        </form>
+
+      </main>
+
+    </div>
+
+  </div>
+</body>
+
+</html>
+

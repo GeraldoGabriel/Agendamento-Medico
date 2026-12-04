@@ -56,12 +56,35 @@
                     consulta.dataHoraConsulta, 'dd/MM/yyyy HH:mm')}">
                   </td>
 
-                  <td th:text="${consulta.statusConsulta}"></td>
+                  <td>
+  <span class="consulta-status"
+    th:classappend="${&quot;status-&quot; + #strings.toLowerCase(consulta.statusConsulta)}"
+    th:text="${consulta.statusConsulta}">
+  </span>
+</td>
 
                   <td class="actions">
-                    <a th:href="@{/consultas/editar/{id}(id=${consulta.idConsulta})}"
-                      class="btn-edit">Editar</a>
-                  </td>
+  <div class="consulta-actions"
+    th:if="${consulta.statusConsulta == &quot;Agendada&quot; or consulta.statusConsulta == &quot;Confirmada&quot;}">
+
+    <a th:href="@{/consultas/editar/{id}(id=${consulta.idConsulta})}"
+      class="btn-edit">Editar</a>
+
+    <form th:action="@{/consultas/cancelar/{id}(id=${consulta.idConsulta})}"
+      method="post"
+      onsubmit="return confirm(&quot;Deseja cancelar esta consulta?&quot;);">
+
+      <button type="submit" class="btn-cancel">
+        Cancelar
+      </button>
+    </form>
+  </div>
+
+  <span class="consulta-sem-acoes"
+    th:unless="${consulta.statusConsulta == &quot;Agendada&quot; or consulta.statusConsulta == &quot;Confirmada&quot;}">
+    —
+  </span>
+</td>
                 </tr>
 
                 <tr th:if="${#lists.isEmpty(consultas)}">
@@ -77,4 +100,5 @@
     </div>
   </body>
 </html>
+
 

@@ -424,3 +424,78 @@ tbody tr:hover {
   gap: 16px;
   margin: 24px 0;
 }
+
+/* Status das consultas */
+
+.consulta-status {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-agendada {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.status-confirmada {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.status-realizada {
+  background-color: #e0e7ff;
+  color: #4338ca;
+}
+
+.status-cancelada {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.status-faltou {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+/* Ações das consultas */
+
+.consulta-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.consulta-actions form {
+  margin: 0;
+}
+
+.consulta-sem-acoes {
+  color: #94a3b8;
+}
+
+/* Botão de cancelamento */
+
+.btn-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-cancel:hover {
+  background-color: #fee2e2;
+}
+

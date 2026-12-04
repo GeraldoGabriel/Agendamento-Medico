@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disponibilidades - Clínica Médica</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+  </head>
+
+  <body>
+    <div class="admin-layout">
+      <aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+      <div class="admin-content">
+        <header th:replace="~{fragments/header :: header}"></header>
+
+        <main>
+          <section class="page-header">
+            <h1>Disponibilidades Médicas</h1>
+            <p>Gerencie os horários de atendimento dos médicos.</p>
+          </section>
+
+          <div class="table-toolbar">
+            <a th:href="@{/disponibilidades/nova}" class="btn-primary">
+              Cadastrar disponibilidade
+            </a>
+          </div>
+
+          <div th:if="${sucesso}" class="alert alert-success"
+            th:text="${sucesso}"></div>
+
+          <div th:if="${erro}" class="alert alert-error"
+            th:text="${erro}"></div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Médico</th>
+                  <th>Dia da semana</th>
+                  <th>Horário inicial</th>
+                  <th>Horário final</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr th:each="disp : ${disponibilidades}">
+                  <td th:text="${disp.idDisponibilidade}"></td>
+                  <td th:text="${disp.medico.nomeMedico}"></td>
+                  <td th:text="${disp.diaSemana}"></td>
+
+                  <td th:text="${#temporals.format(disp.horaInicio, 'HH:mm')}"></td>
+
+                  <td th:text="${#temporals.format(disp.horaFim, 'HH:mm')}"></td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(disponibilidades)}">
+                  <td colspan="5" class="empty-state">
+                    Nenhuma disponibilidade cadastrada.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
+
