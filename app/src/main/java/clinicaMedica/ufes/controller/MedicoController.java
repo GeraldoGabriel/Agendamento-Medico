@@ -7,7 +7,7 @@ import clinicaMedica.ufes.repository.MedicoRepository;
 
 import clinicaMedica.ufes.service.MedicoService;
 
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,7 +52,28 @@ public class MedicoController {
       List<Integer> especialidadeIds,
       RedirectAttributes attr
   ) {
+    Integer id = medico.getIdMedico();
+    String retorno = id == null ? "redirect:/medicos/novo" : "redirect:/medicos/editar/" + id;
+
     try {
+      if (medico.getNomeMedico() == null || medico.getNomeMedico().isBlank()
+          || medico.getCrmMedico() == null || medico.getCrmMedico().isBlank()) {
+        throw new IllegalArgumentException("Preencha nome e CRM.");
+      }
+      if (id != null && !medicoRepo.existsById(id)) {
+        attr.addFlashAttribute("erro", "Médico não encontrado.");
+        return "redirect:/medicos";
+      }
+      if (especialidadeIds == null || especialidadeIds.isEmpty()
+          || especialidadeIds.contains(null)) {
+        throw new IllegalArgumentException("Selecione pelo menos uma especialidade válida.");
+      }
+      var ids = new HashSet<>(especialidadeIds);
+      var especialidades = especialidadeRepo.findAllById(ids);
+      if (especialidades.size() != ids.size()) {
+        throw new IllegalArgumentException("Uma das especialidades selecionadas não existe.");
+      }
+
       if (medico.getIdMedico() == null &&
           medicoRepo.existsByCrmMedico(medico.getCrmMedico())) {
 
@@ -62,31 +83,33 @@ public class MedicoController {
         return "redirect:/medicos/novo";
       }
 
-      medico.setEspecialidades(
-          especialidadeIds == null
-              ? new ArrayList<>()
-              : especialidadeRepo.findAllById(especialidadeIds)
-      );
+      medico.setEspecialidades(especialidades);
 
       medicoRepo.save(medico);
 
       attr.addFlashAttribute("sucesso",
           "Médico salvo com sucesso!");
 
+    } catch (IllegalArgumentException ex) {
+      attr.addFlashAttribute("erro", ex.getMessage());
+      return retorno;
     } catch (DataAccessException ex) {
       attr.addFlashAttribute("erro",
-          "Não foi possível salvar o médico.");
-
-      return "redirect:/medicos/novo";
+          "Não foi possível salvar o médico. Verifique os campos e a unicidade do CRM.");
+      return retorno;
     }
 
     return "redirect:/medicos";
   }
 
   @GetMapping("/editar/{id}")
-  public String editar(@PathVariable Integer id, Model model) {
-    model.addAttribute("medico",
-        medicoRepo.findById(id).orElseThrow());
+  public String editar(@PathVariable Integer id, Model model, RedirectAttributes attr) {
+    var medico = medicoRepo.findById(id).orElse(null);
+    if (medico == null) {
+      attr.addFlashAttribute("erro", "Médico não encontrado.");
+      return "redirect:/medicos";
+    }
+    model.addAttribute("medico", medico);
 
     model.addAttribute("todasEspecialidades",
         especialidadeRepo.findAll());

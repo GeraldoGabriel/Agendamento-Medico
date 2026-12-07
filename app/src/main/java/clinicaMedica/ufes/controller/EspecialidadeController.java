@@ -31,6 +31,11 @@ public class EspecialidadeController {
     @PostMapping("/salvar")
     public String salvar(@ModelAttribute Especialidade especialidade, RedirectAttributes attr) {
         try {
+            if (especialidade.getNomeEspecialidade() == null
+                    || especialidade.getNomeEspecialidade().isBlank()) {
+                attr.addFlashAttribute("erro", "Informe o nome da especialidade.");
+                return "redirect:/especialidades";
+            }
             if (especialidade.getIdEspecialidade() == null &&
                     especialidadeRepo.existsByNomeEspecialidade(especialidade.getNomeEspecialidade())) {
                 attr.addFlashAttribute("erro", "Especialidade já cadastrada.");
@@ -39,7 +44,7 @@ public class EspecialidadeController {
             especialidadeRepo.save(especialidade);
             attr.addFlashAttribute("sucesso", "Especialidade salva com sucesso!");
         } catch (DataAccessException ex) {
-            attr.addFlashAttribute("erro", "Erro ao salvar: " + ex.getMostSpecificCause().getMessage());
+            attr.addFlashAttribute("erro", "Não foi possível salvar a especialidade.");
             return "redirect:/especialidades/nova";
         }
         return "redirect:/especialidades";
@@ -51,7 +56,7 @@ public class EspecialidadeController {
         return "especialidades/form";
     }
 
-    @GetMapping("/excluir/{id}")
+    @PostMapping("/excluir/{id}")
     public String excluir(@PathVariable Integer id, RedirectAttributes attr) {
         try {
             especialidadeRepo.deleteById(id);

@@ -4,4 +4,4 @@ app/target/
 #Local Config
 .env
 app/.env
-app/src/main/resources/appplication-local.properties
+app/src/main/resources/application-local.properties

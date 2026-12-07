@@ -8,6 +8,7 @@ import java.sql.Time;
 import java.util.Map;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -17,6 +18,7 @@ public class DisponibilidadeService {
   private final DisponibilidadeMedicaRepository dispRepo;
   private final MedicoRepository medicoRepo;
   private final JdbcTemplate jdbc;
+  private final MedicoService medicoService;
 
   private static final Map<String, Integer> DIAS = Map.of(
       "Domingo", 1,
@@ -31,22 +33,20 @@ public class DisponibilidadeService {
   public DisponibilidadeService(
       DisponibilidadeMedicaRepository dispRepo,
       MedicoRepository medicoRepo,
-      JdbcTemplate jdbc
+      JdbcTemplate jdbc,
+      MedicoService medicoService
   ) {
     this.dispRepo = dispRepo;
     this.medicoRepo = medicoRepo;
     this.jdbc = jdbc;
+    this.medicoService = medicoService;
   }
 
-  @Transactional
+  @Transactional(isolation = Isolation.READ_COMMITTED)
   public void salvar(
       DisponibilidadeMedica dados,
       Integer idMedico
   ) {
-    var medico = medicoRepo.findById(idMedico)
-        .orElseThrow(() ->
-            new IllegalArgumentException("Médico não encontrado."));
-
     if (dados.getDiaSemana() == null ||
         !DIAS.containsKey(dados.getDiaSemana())) {
       throw new IllegalArgumentException("Dia inválido.");
@@ -58,7 +58,16 @@ public class DisponibilidadeService {
       throw new IllegalArgumentException("Intervalo inválido.");
     }
 
+    if (!ConsultaService.naGrade(dados.getHoraInicio())
+        || !ConsultaService.naGrade(dados.getHoraFim())) {
+      throw new IllegalArgumentException("Use horários em intervalos de 30 minutos.");
+    }
+
     Integer id = dados.getIdDisponibilidade();
+    var registro = id == null ? new DisponibilidadeMedica() : buscarComBloqueio(id);
+    Integer idAtual = id == null ? idMedico : registro.getMedico().getIdMedico();
+    medicoService.bloquearAgenda(idAtual, idMedico);
+    var medico = medicoRepo.findById(idMedico).orElseThrow();
 
     Long conflitos = jdbc.queryForObject(
         "SELECT COUNT(*) FROM DISPONIBILIDADE_MEDICA " +
@@ -78,15 +87,9 @@ public class DisponibilidadeService {
           "Existe uma disponibilidade nesse intervalo.");
     }
 
-    DisponibilidadeMedica registro;
-
-    if (id == null) {
-      registro = new DisponibilidadeMedica();
-    } else {
-      registro = buscar(id);
-
+    if (id != null) {
       boolean preservaExpediente =
-          registro.getMedico().getIdMedico().equals(idMedico)
+          idAtual.equals(idMedico)
           && registro.getDiaSemana().equals(dados.getDiaSemana())
           && !dados.getHoraInicio().isAfter(registro.getHoraInicio())
           && !dados.getHoraFim().isBefore(registro.getHoraFim());
@@ -104,9 +107,11 @@ public class DisponibilidadeService {
     dispRepo.saveAndFlush(registro);
   }
 
-  @Transactional
+  @Transactional(isolation = Isolation.READ_COMMITTED)
   public void excluir(Integer id) {
-    var registro = buscar(id);
+    var registro = buscarComBloqueio(id);
+    Integer idMedico = registro.getMedico().getIdMedico();
+    medicoService.bloquearAgenda(idMedico, idMedico);
 
     verificarConsultas(registro);
 
@@ -114,11 +119,14 @@ public class DisponibilidadeService {
     dispRepo.flush();
   }
 
-  private DisponibilidadeMedica buscar(Integer id) {
-    return dispRepo.findById(id)
-        .orElseThrow(() ->
-            new IllegalArgumentException(
-                "Disponibilidade não encontrada."));
+  private DisponibilidadeMedica buscarComBloqueio(Integer id) {
+    var ids = jdbc.queryForList(
+        "SELECT idDisponibilidade FROM DISPONIBILIDADE_MEDICA WHERE idDisponibilidade = ? FOR UPDATE",
+        Integer.class, id);
+    if (ids.isEmpty()) {
+      throw new IllegalArgumentException("Disponibilidade não encontrada.");
+    }
+    return dispRepo.findById(id).orElseThrow();
   }
 
   private void verificarConsultas(
@@ -130,14 +138,13 @@ public class DisponibilidadeService {
         "AND DAYOFWEEK(dataHoraConsulta) = ? " +
         "AND TIME(dataHoraConsulta) >= ? " +
         "AND TIME(dataHoraConsulta) < ? " +
-        "AND statusConsulta IN (?, ?)",
+        "AND statusConsulta <> ?",
         Long.class,
         registro.getMedico().getIdMedico(),
         DIAS.get(registro.getDiaSemana()),
         Time.valueOf(registro.getHoraInicio()),
         Time.valueOf(registro.getHoraFim()),
-        "Agendada",
-        "Confirmada"
+        "Cancelada"
     );
 
     if (quantidade != null && quantidade > 0) {
